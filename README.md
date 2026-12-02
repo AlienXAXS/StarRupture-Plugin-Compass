@@ -45,13 +45,13 @@ You can install and update Compass from the mod loader's Browse list. To install
 
 3. After the first launch, edit `Plugins\config\Compass.ini` and set `Enabled=1`.
 
-> **Requires [StarRupture-ModLoader](https://github.com/AlienXAXS/StarRupture-ModLoader) v1.23.0 or later** to be installed first. With an older loader whose version object map does not cover your game build, the compass, or some of its markers, stays off. Build 130045 needs v1.27.0 or later.
+> **Requires [StarRupture-ModLoader](https://github.com/StarRupture-ModLoader/StarRupture-ModLoader) v1.23.0 or later** to be installed first. With an older loader whose version object map does not cover your game build, the compass, or some of its markers, stays off. Build 130045 needs v1.27.0 or later.
 
 ---
 
 ## Troubleshooting
 
-Found a bug? [Report it on GitHub](https://github.com/AlienXAXS/StarRupture-Plugin-Compass/issues) and attach your `ModLoader.log` (in `<game>\StarRupture\Binaries\Win64\ModLoader\Logs\`).
+Found a bug? [Report it on GitHub](https://github.com/StarRupture-ModLoader/StarRupture-Plugin-Compass/issues) and attach your `ModLoader.log` (in `<game>\StarRupture\Binaries\Win64\ModLoader\Logs\`).
 
 | Problem | Solution |
 |---|---|
@@ -64,7 +64,7 @@ Found a bug? [Report it on GitHub](https://github.com/AlienXAXS/StarRupture-Plug
 
 ## Building from Source
 
-Requires Visual Studio 2022 and the [StarRupture-Plugin-SDK](https://github.com/AlienXAXS/StarRupture-Plugin-SDK).
+Requires Visual Studio 2022 and the [StarRupture-Plugin-SDK](https://github.com/StarRupture-ModLoader/StarRupture-Plugin-SDK).
 
 Clone the repo, open `Compass_Plugin.sln`, and build the `Client Release|x64` configuration. The output DLL will be placed in `build\Client Release\Plugins\`.
 
