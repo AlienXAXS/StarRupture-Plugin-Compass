@@ -134,6 +134,8 @@ namespace Compass
 	using GatherPlayersData_t = void(__fastcall*)(void* thisSubsystem);
 	static GatherPlayersData_t g_gatherPlayersDataFn = nullptr;
 	static ObjectRef<SDK::UObject> g_mapManuSubsystem;
+	// The ServerSetMapMenuOpened function object, looked up once.
+	static ObjectRef<SDK::UObject> g_mapOpenRpcFn;
 
 	// Filled in by ResolvePatterns; 0 means the pattern missed on this build and
 	// player markers fall back to the game's own once-per-tick refresh.
@@ -221,12 +223,18 @@ namespace Compass
 	constexpr float kServerMapResendSeconds = 2.0f;
 	static float s_serverMapResendAccum = kServerMapResendSeconds;
 
+	// The marker types the map data feeds, as set in the config.
+	static bool AnyMapMarkerConfigured()
+	{
+		return s_cfg.players.enabled || s_cfg.cores.enabled || s_cfg.foundables.enabled;
+	}
+
 	static void RefreshEntities(SDK::UWorld* world)
 	{
 		LOG_TRACE("[Compass] RefreshEntities: world=%p", static_cast<void*>(world));
 
-		const bool wantsMapData = CompassFields::PlayerMarkers.On() || CompassFields::BaseCoreMarkers.On()
-			|| CompassFields::FoundableMarkers.On();
+		const bool wantsMapData = (CompassFields::PlayerMarkers.On() || CompassFields::BaseCoreMarkers.On()
+			|| CompassFields::FoundableMarkers.On()) && AnyMapMarkerConfigured();
 		if (wantsMapData)
 		{
 			try { Layout::EnsureMapHelper(world); }
@@ -371,6 +379,7 @@ namespace Compass
 		s_customPins.clear();
 
 		g_mapManuSubsystem.Reset();
+		g_mapOpenRpcFn.Reset();
 
 		// Scan on the next tick.
 		s_scanAccum = 9999.0f;
@@ -403,7 +412,12 @@ namespace Compass
 			return false;
 		*isOpen = open ? 1 : 0;
 
-		void* function = g_hooks->ObjectWalker->ResolveUFunction("CrPlayerControllerBase", "ServerSetMapMenuOpened");
+		void* function = g_mapOpenRpcFn.Get();
+		if (!function)
+		{
+			function = g_hooks->ObjectWalker->ResolveUFunction("CrPlayerControllerBase", "ServerSetMapMenuOpened");
+			g_mapOpenRpcFn.Set(static_cast<SDK::UObject*>(function));
+		}
 		return function && g_hooks->ObjectWalker->InvokeResolvedUFunction(pc, function, block.Data());
 	}
 
@@ -444,7 +458,7 @@ namespace Compass
 			&& CompassFields::ServerMapData.On()
 			&& (ActiveFeatures() & kMapData)
 			&& s_cfg.enabled
-			&& (s_cfg.players.enabled || s_cfg.cores.enabled || s_cfg.foundables.enabled);
+			&& AnyMapMarkerConfigured();
 	}
 
 	// Keeps the request up while the compass wants the data, and once it does not,
@@ -1370,5 +1384,6 @@ namespace Compass
 		g_hooks        = nullptr;
 		g_self         = nullptr;
 		g_gatherPlayersDataFn = nullptr;
+		g_mapOpenRpcFn.Reset();
 	}
 }
