@@ -8,7 +8,7 @@ Adds a heads-up compass bar to the [StarRupture](https://store.steampowered.com/
 
 ## What It Shows
 
-Each category can be toggled and distance-limited independently. When you join a server, Compass asks it for its map data itself (with Mod Loader 1.23.2 or newer), so player, base core and foundable markers show without you opening the map first. It stops asking when those markers are turned off, and never while your map is open.
+Each category can be toggled and distance-limited independently. When you join a server, Compass asks it for its map data itself (with Mod Loader 1.23.2 or newer), so player, base core and foundable markers show without you opening the map first. It stops asking when those markers or Compass are turned off, and never while your map is open.
 
 | Category | Description |
 |---|---|

@@ -136,6 +136,7 @@ namespace Compass
 	static ObjectRef<SDK::UObject> g_mapManuSubsystem;
 	// The ServerSetMapMenuOpened function object, looked up once.
 	static ObjectRef<SDK::UObject> g_mapOpenRpcFn;
+	static bool s_mapOpenRpcMissing = false; // the lookup found nothing, this world
 
 	// Filled in by ResolvePatterns; 0 means the pattern missed on this build and
 	// player markers fall back to the game's own once-per-tick refresh.
@@ -214,6 +215,7 @@ namespace Compass
 	static bool s_isChimeraMain = false; // set by OnAnyWorldBeginPlay, cleared by OnBeforeWorldEndPlay
 	static bool s_setMapMenuOpen = false; // bMapMenuOpen was clear and the compass set it, this world
 	static bool s_mapOpen = false;        // the game's map is on screen
+	static void ReleaseMapData(SDK::UWorld* world);
 
 	// A server was told this player has the map open because the compass said so.
 	static bool s_serverMapOpenSent = false;
@@ -223,10 +225,11 @@ namespace Compass
 	constexpr float kServerMapResendSeconds = 2.0f;
 	static float s_serverMapResendAccum = kServerMapResendSeconds;
 
-	// The marker types the map data feeds, as set in the config.
+	// The compass is on in the config and at least one marker type the map data
+	// feeds is too.
 	static bool AnyMapMarkerConfigured()
 	{
-		return s_cfg.players.enabled || s_cfg.cores.enabled || s_cfg.foundables.enabled;
+		return s_cfg.enabled && (s_cfg.players.enabled || s_cfg.cores.enabled || s_cfg.foundables.enabled);
 	}
 
 	static void RefreshEntities(SDK::UWorld* world)
@@ -239,6 +242,11 @@ namespace Compass
 		{
 			try { Layout::EnsureMapHelper(world); }
 			catch (...) { LOG_WARN("[Compass] Exception in EnsureMapHelper -- ignored"); }
+		}
+		else
+		{
+			// Markers or the compass switched off in the config while playing.
+			ReleaseMapData(world);
 		}
 
 		LOG_TRACE("[Compass] >> ScanBaseCores...");
@@ -380,6 +388,7 @@ namespace Compass
 
 		g_mapManuSubsystem.Reset();
 		g_mapOpenRpcFn.Reset();
+		s_mapOpenRpcMissing = false;
 
 		// Scan on the next tick.
 		s_scanAccum = 9999.0f;
@@ -415,7 +424,15 @@ namespace Compass
 		void* function = g_mapOpenRpcFn.Get();
 		if (!function)
 		{
+			// A lookup that failed is not repeated within the world.
+			if (s_mapOpenRpcMissing)
+				return false;
 			function = g_hooks->ObjectWalker->ResolveUFunction("CrPlayerControllerBase", "ServerSetMapMenuOpened");
+			if (!function)
+			{
+				s_mapOpenRpcMissing = true;
+				return false;
+			}
 			g_mapOpenRpcFn.Set(static_cast<SDK::UObject*>(function));
 		}
 		return function && g_hooks->ObjectWalker->InvokeResolvedUFunction(pc, function, block.Data());
@@ -457,7 +474,6 @@ namespace Compass
 		return g_hooks && g_hooks->NetMode && g_hooks->NetMode->GetNetMode() == EPluginNetMode::Client
 			&& CompassFields::ServerMapData.On()
 			&& (ActiveFeatures() & kMapData)
-			&& s_cfg.enabled
 			&& AnyMapMarkerConfigured();
 	}
 
