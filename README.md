@@ -8,7 +8,7 @@ Adds a heads-up compass bar to the [StarRupture](https://store.steampowered.com/
 
 ## What It Shows
 
-Each category can be toggled and distance-limited independently. When you join a server, Compass asks it for its map data itself, so player, base core and foundable markers show without you opening the map first. It stops asking when those markers are turned off, and never while your map is open.
+Each category can be toggled and distance-limited independently. When you join a server, Compass asks it for its map data itself (with Mod Loader 1.23.2 or newer), so player, base core and foundable markers show without you opening the map first. It stops asking when those markers are turned off, and never while your map is open.
 
 | Category | Description |
 |---|---|
@@ -45,7 +45,7 @@ You can install and update Compass from the mod loader's Browse list. To install
 
 3. After the first launch, edit `Plugins\config\Compass.ini` and set `Enabled=1`.
 
-> **Requires [StarRupture-ModLoader](https://github.com/AlienXAXS/StarRupture-ModLoader) v1.23.0 or later** to be installed first. On game build 130045, use v1.27.0 or later: with an older loader whose version object map does not cover your game build, the compass, or some of its markers, stays off.
+> **Requires [StarRupture-ModLoader](https://github.com/AlienXAXS/StarRupture-ModLoader) v1.23.0 or later** to be installed first. With an older loader whose version object map does not cover your game build, the compass, or some of its markers, stays off. Build 130045 needs v1.27.0 or later.
 
 ---
 

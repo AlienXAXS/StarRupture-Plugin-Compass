@@ -1,4 +1,4 @@
 - Version map: now gets its game data from the version object map (version map), so it keeps working after a game update. If an update moves something, only what needs it turns off until the version map is updated, and ModLoader.log says what.
-- Servers: shows the server's markers when you join, without opening the map first.
+- Servers: shows the server's markers when you join, without opening the map first (needs Mod Loader 1.23.2 or newer).
 - Fixes: stops the crashes some players had when joining a server.
-- Needs Mod Loader 1.23.0 or newer
+- Needs Mod Loader 1.23.0 or newer; the server markers need 1.23.2
