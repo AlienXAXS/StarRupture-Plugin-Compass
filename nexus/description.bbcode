@@ -3,6 +3,7 @@
 Adds a heads-up compass bar to your HUD showing nearby players, enemies, and points of interest based on the direction you're facing.
 
 [b]Client-side only[/b] — no server install required.
+Needs ModLoader v1.23.0 or newer. On game build 130045, use v1.27.0 or newer: with an older loader whose version object map (version map) does not cover your game build, the compass, or some of its markers, stays off.
 
 [line]
 
@@ -26,9 +27,13 @@ Adds a heads-up compass bar to your HUD showing nearby players, enemies, and poi
 [/list]
 Each category can be toggled and given its own render distance.
 
+When you join a server, Compass asks it for its map data itself, so player, base core and foundable markers show without you opening the map first. It stops asking when those markers are turned off, and never while your map is open.
+
 [line]
 
 [size=5][b]Installation[/b][/size]
+
+You can now install and update it from the ModLoader's Browse list.
 
 [list=1]
 [*]Download the latest file from the [b]Files[/b] tab[/*]
@@ -64,7 +69,8 @@ You can customise:
 [list]
 [*][b]Compass not visible[/b] — make sure [i]"Enabled=1"[/i] is set[/*]
 [*][b]Plugin not loading[/b] — check [i]"modloader.log in Binaries\Win64\"[/i][/*]
-[*][b]Compass missing for a moment after loading or a resize[/b] — expected: it waits for the game window to settle (about half a second), then returns by itself. This stops a crash on the first frame after a load[/*]
+[*][b]Compass missing for a moment after loading, a resize or an alt-tab[/b] — expected: it waits for the game window to settle (about half a second), then returns by itself. This stops a crash on the first frame after a load[/*]
+[*][b]Game crashed a little after joining a server[/b] — Compass now holds its icon textures with the engine's own reference count instead of hand-written flag writes, and draws nothing from a texture it no longer holds. This should stop the crashes some players saw when joining a server. If it still happens, attach your ModLoader.log to a bug report[/*]
 [/list]
 
 [b]Links:[/b] [url=https://github.com/StarRupture-ModLoader/StarRupture-Plugin-Compass]GitHub[/url] for [url=https://github.com/StarRupture-ModLoader/StarRupture-Plugin-Compass/issues]issues[/url] | [url=https://discord.gg/G5a4GYsvrz]Discord[/url] for discussion
